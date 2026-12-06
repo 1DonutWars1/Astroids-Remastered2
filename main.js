@@ -6,7 +6,7 @@
 //  game runs exactly the same as it does in a web browser.
 // ============================================================
 
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain } = require('electron');
 const path = require('path');
 
 let mainWindow = null;
@@ -22,6 +22,7 @@ function createWindow() {
         title: 'Asteroids Remastered',
         show: false,                // wait until the page is drawn (no white flash)
         webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
             nodeIntegration: false, // the game is a normal web page; keep it locked down
             contextIsolation: true,
             spellcheck: false
@@ -51,6 +52,9 @@ function createWindow() {
 
     mainWindow.on('closed', () => { mainWindow = null; });
 }
+
+// The in-game "Quit Game" button sends this message; close the whole app.
+ipcMain.on('app-quit', () => app.quit());
 
 // Only allow one copy of the game to run at a time.
 if (!app.requestSingleInstanceLock()) {

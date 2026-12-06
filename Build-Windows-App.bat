@@ -15,12 +15,10 @@ if not exist "node_modules\" (
 )
 
 echo.
-echo Building the Windows app...
-echo The FIRST build also downloads some extra build tools, so it may
-echo take several minutes. Later builds are much faster.
+echo Building the standalone Windows app...
 echo.
 
-call npm run dist
+call npm run pack
 if errorlevel 1 (
   echo.
   echo Build failed. Scroll up to read the error message.
@@ -30,7 +28,8 @@ if errorlevel 1 (
 
 echo.
 echo ============================================================
-echo  DONE! Your installer is in the "dist" folder.
-echo  Look for a file ending in "Setup.exe".
+echo  DONE! Your app is in:  dist\win-unpacked
+echo  Double-click "Asteroids Remastered.exe" in that folder,
+echo  or just use your Desktop shortcut.
 echo ============================================================
 pause

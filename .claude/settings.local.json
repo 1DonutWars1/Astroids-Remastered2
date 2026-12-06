@@ -14,7 +14,10 @@
       "Bash(git mv *)",
       "Bash(node --check main.js)",
       "PowerShell($dev = \\(Get-ItemProperty \"HKLM:\\\\SOFTWARE\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\AppModelUnlock\" -ErrorAction SilentlyContinue\\).AllowDevelopmentWithoutDevLicense; Write-Output \\(\"Developer Mode \\(1 = ON\\): \" + $dev\\); $c = \"$env:LOCALAPPDATA\\\\electron-builder\\\\Cache\\\\winCodeSign\"; Write-Output \\(\"winCodeSign cache exists: \" + \\(Test-Path $c\\)\\))",
-      "PowerShell($c = \"$env:LOCALAPPDATA\\\\electron-builder\\\\Cache\\\\winCodeSign\"; if \\(Test-Path $c\\) { Remove-Item $c -Recurse -Force -ErrorAction SilentlyContinue; Write-Output \"Deleted half-extracted winCodeSign cache \\(will rebuild cleanly next time\\).\" } else { Write-Output \"No winCodeSign cache to delete.\" })"
+      "PowerShell($c = \"$env:LOCALAPPDATA\\\\electron-builder\\\\Cache\\\\winCodeSign\"; if \\(Test-Path $c\\) { Remove-Item $c -Recurse -Force -ErrorAction SilentlyContinue; Write-Output \"Deleted half-extracted winCodeSign cache \\(will rebuild cleanly next time\\).\" } else { Write-Output \"No winCodeSign cache to delete.\" })",
+      "PowerShell(Get-Process *)",
+      "PowerShell(npm run *)",
+      "PowerShell(node \"C:\\\\Users\\\\xxary\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-xxary-OneDrive-Documents-Tech-Projects-Astroids-remastered-Astroids-Remastered\\\\66b73f13-0416-467c-9680-c271f76712f3\\\\scratchpad\\\\check-asar.js\")"
     ]
   }
 }

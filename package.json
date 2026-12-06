@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "description": "Asteroids Remastered - standalone desktop build",
   "main": "main.js",
+  "productName": "Asteroids Remastered",
   "author": "1DonutWars1",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "start": "electron .",
+    "pack": "node build-app.js",
     "dist": "electron-builder --win",
     "dist:dir": "electron-builder --dir"
   },
@@ -20,6 +22,7 @@
     "productName": "Asteroids Remastered",
     "files": [
       "main.js",
+      "preload.js",
       "game/**/*"
     ],
     "win": {

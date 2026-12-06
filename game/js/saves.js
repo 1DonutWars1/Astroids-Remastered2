@@ -64,12 +64,13 @@ function renameSlot(e,id){
     e.stopPropagation(); Sound.ui();
     if(!saves[id]) return;
     const cur=saves[id].name||('User '+id);
-    const name=prompt('Rename save:',cur);
-    if(name==null) return;
-    const trimmed=name.trim().slice(0,24);
-    if(!trimmed) return;
-    saves[id].name=trimmed;
-    saveToDisk();
+    appPrompt('Rename save:',cur).then(function(name){
+        if(name==null) return;
+        const trimmed=name.trim().slice(0,24);
+        if(!trimmed) return;
+        saves[id].name=trimmed;
+        saveToDisk();
+    });
 }
 function selectSlot(id) {
     if(event&&event.target&&event.target.classList.contains('del-btn')) return;
@@ -340,36 +341,40 @@ function pickClass(cls) {
     _pendingSlotId = null;
     _pendingDifficulty = null;
     currentDifficulty = difficulty;
-    // Prompt for a custom save name
-    let name = prompt('Name your save:', 'User '+id);
-    if(name==null) name='User '+id;
-    name = name.trim().slice(0,24) || ('User '+id);
-    // Create save with class data baked in
-    const baseUpgrades = {speed:0,agility:0,hull:0,ammoCap:0,reload:0};
-    Object.assign(baseUpgrades, def.upgrades);
-    saves[id] = {
-        name: name,
-        high: 0, maxLvl: 1, mb: def.mb,
-        upgrades: baseUpgrades,
-        gilbertUpgrades: {fireRate:0,range:0,damage:0},
-        modules: def.modules.slice(),
-        equippedModules: def.equipped.slice(),
-        stationUnlocked: false, checkpoint: 1,
-        playerClass: cls,
-        difficulty: difficulty
-    };
-    saves[id]._newSave = true; // flag for intro cutscene
-    if(_pendingCoop) saves[id].coop = true;
-    saveToDisk();
-    if(_pendingCoop){
-        _pendingCoop = false;
-        // Co-op host: open the pairing lobby and start advertising on the
-        // local network. No game start yet — that's the next phase.
-        hostCoopGame(name);
-        return;
-    }
-    // Now select the slot normally
-    selectSlot(id);
+    // Prompt for a custom save name via the in-app modal (the desktop
+    // build has no window.prompt, which used to make save creation fail).
+    const wasCoop = _pendingCoop;
+    _pendingCoop = false;
+    appPrompt('Name your save:', 'User '+id).then(function(rawName){
+        let name = rawName;
+        if(name==null) name='User '+id;
+        name = name.trim().slice(0,24) || ('User '+id);
+        // Create save with class data baked in
+        const baseUpgrades = {speed:0,agility:0,hull:0,ammoCap:0,reload:0};
+        Object.assign(baseUpgrades, def.upgrades);
+        saves[id] = {
+            name: name,
+            high: 0, maxLvl: 1, mb: def.mb,
+            upgrades: baseUpgrades,
+            gilbertUpgrades: {fireRate:0,range:0,damage:0},
+            modules: def.modules.slice(),
+            equippedModules: def.equipped.slice(),
+            stationUnlocked: false, checkpoint: 1,
+            playerClass: cls,
+            difficulty: difficulty
+        };
+        saves[id]._newSave = true; // flag for intro cutscene
+        if(wasCoop) saves[id].coop = true;
+        saveToDisk();
+        if(wasCoop){
+            // Co-op host: open the pairing lobby and start advertising on the
+            // local network. No game start yet.
+            hostCoopGame(name);
+            return;
+        }
+        // Now select the slot normally
+        selectSlot(id);
+    });
 }
 
 function startTutorial() { Sound.ui(); G.tutorial=true; G.practice=false; G.slotId=null; currentDifficulty='normal'; startGame(); }
@@ -482,4 +487,45 @@ function startBossPractice(bossType){
 }
 
 loadSaves();
+
+// ============================================================
+//  AUTOSAVE  (added for the desktop build)
+//  ------------------------------------------------------------
+//  Snapshots the live run into its save slot. Safe to call at any
+//  time: it only writes while a real slotted game is running, and
+//  it never lowers your recorded high score or max level.
+// ============================================================
+function saveCurrentProgress(){
+    try{
+        if(typeof G==='undefined' || !G || !G.slotId) return false;
+        const s = saves[G.slotId];
+        if(!s) return false;
+        if(typeof G.score==='number' && G.score > (s.high||0)) s.high = G.score;
+        if(typeof G.level==='number' && G.level > (s.maxLvl||0)) s.maxLvl = G.level;
+        if(typeof G.mb==='number') s.mb = G.mb;
+        if(G.upgrades) s.upgrades = Object.assign({}, G.upgrades);
+        if(G.gilbertUpgrades) s.gilbertUpgrades = Object.assign({}, G.gilbertUpgrades);
+        if(Array.isArray(G.modules)) s.modules = G.modules.slice();
+        if(Array.isArray(G.equippedModules)) s.equippedModules = G.equippedModules.slice();
+        if(G.stationUnlocked) s.stationUnlocked = true;
+        if(typeof G.checkpoint==='number') s.checkpoint = G.checkpoint;
+        if(Array.isArray(G.inventory)) s.inventory = G.inventory.slice();
+        if(typeof G.kratGreeted==='boolean') s.kratGreeted = G.kratGreeted;
+        if(typeof G.itemTutorialShown==='boolean') s.itemTutorialShown = G.itemTutorialShown;
+        if(Array.isArray(G.dataFragmentsSeen)) s.dataFragmentsSeen = G.dataFragmentsSeen.slice();
+        if(typeof G.currentSector==='number') s.lastSector = G.currentSector;
+        saveToDisk();
+        return true;
+    }catch(err){ try{console.warn('[autosave] skipped:', err);}catch(e){} return false; }
+}
+window.saveCurrentProgress = saveCurrentProgress;
+
+// Only autosave while a slotted game is actually being played
+// (tutorial and practice have slotId=null, so they're excluded).
+function _isSlottedGameActive(){
+    return (typeof G!=='undefined' && G && G.running===true && G.slotId && !!saves[G.slotId]);
+}
+
+// Autosave every 7 minutes.
+setInterval(function(){ if(_isSlottedGameActive()) saveCurrentProgress(); }, 7*60*1000);
 
