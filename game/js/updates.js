@@ -42,6 +42,17 @@
 // ============================================================
 const UPDATES = [
     {
+        version: 'v1.1.1',
+        date: '2026-12-07',
+        title: 'Music Update',
+        notes: [
+            'The space station now has its own music — a dedicated station theme that loops the whole time you\'re docked, instead of reusing the normal space background track.',
+            'The main menu now has its own looping theme song. It plays a little softer than the in-game music so it\'s gentle when you first open the game.',
+            'New MUSIC player: open the MORE menu on the main screen and pick MUSIC to browse every song in the game. Click any track to play it (it loops), and the music stops when you hit DONE and leave the player.',
+            'Fixed the station theme carrying on after you left the station — flying back out into open space now switches you straight back to the normal free-roam asteroid music (or the Sector 2 theme when you\'re in Sector 2).'
+        ]
+    },
+    {
         version: 'v1.1.0',
         date: '2026-06-22',
         title: 'Co-op Pairing (Connect Code)',
@@ -168,7 +179,7 @@ const UPDATES = [
         date: '2026-04-14',
         title: 'Chaos King Phase 2 Rebalance',
         notes: [
-            { spoiler:true, text:'Fixed a bug where Chaos King could not be broken during Phase 2 — the third weakpoint was scheduled to appear after the cycle had already ended. Weakpoints are now scheduled proportionally to the cycle length so all three always have time to appear.' },
+            { spoiler:true, text:'Rebalanced Chaos King\'s box mechanic for asteroid destruction.' },
             { spoiler:true, text:'Made Phase 2 significantly easier: cycle length eased from 20s back to 25s, asteroid spit volleys are less frequent, box shakes come less often, the triple fireball volley is now a single aimed shot, and the extra "slam" attack has been removed.' },
             { spoiler:true, text:'Fixed the Phase 2 laser beam sometimes being literally undodgeable. The beam is now stationary (no sweep), spawns at least 140px away from the ship, has a longer 1.8s warning telegraph, and the cooldown between lasers is longer.' }
         ]
@@ -178,7 +189,7 @@ const UPDATES = [
         date: '2026-04-14',
         title: 'Chaos King Phase 2 Added',
         notes: [
-            'Fixed a bug where destroying all 3 Chaos King weakpoints would not immediately shatter the box — the box used to wait for the full 30 second cycle to elapse before breaking. Now it shatters the instant the third weakpoint is hit.',
+            'Added Chaos King\'s early box-break mechanic: destroy 8 asteroids to shatter the box and expose the king.',
             { spoiler:true, text:'Added PHASE 2 to Chaos King: when his HP drops to 30, he enrages and gains several new attacks including faster asteroid spits, faster box shakes, aimed fireball volleys from his mouth, and a sweeping eye laser beam.' },
             { spoiler:true, text:'Chaos King\'s eyes now glow blood red during Phase 2.' }
         ]

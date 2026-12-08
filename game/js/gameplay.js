@@ -214,7 +214,7 @@ function applyPauseDisplay(){
 }
 
 function returnToMenu() {
-    Sound.ui(); Sound.playMusic('none');
+    Sound.ui(); Sound.playMusic('home');
     G.running=false; G.paused=false; G.practice=false; G.tutorial=false; G.practicePaused=false;
     G.bpStats=null; _resetWinScreenChrome();
     $over.style.display='none'; $win.style.display='none'; $debug.style.display='none'; if($debug2)$debug2.style.display='none'; $practice.style.display='none';
@@ -664,15 +664,13 @@ function spawnBoss(type) {
     } else if(type===11){
         // --- CHAOS KING ---
         // Giant head anchored above the play area. Grabs the box with four arms;
-        // spikes line the borders. Every 30s, 3 weakpoint "mistakes" appear at
-        // hand-grip positions — shoot all 3 to shatter the box and expose the
+        // destroy 8 asteroids during a cycle to shatter the box and expose the
         // head for 10 seconds, then he grabs the ship and throws it back inside.
         boss={type:11,x:W/2,y:-120,r:120,hp,maxHp:hp,angle:0,dx:0,dy:2.2,
             state:'enter',timer:0,phase2:false,
             // Cycle state
             cycleTimer:0, cycleLength:1800, // 30s @ 60fps
-            mistakes:[], // weakpoints scheduled this cycle
-            mistakesHit:0,
+            boxAsteroidsDestroyed:0, boxAsteroidsNeeded:8,
             brokenTimer:0, brokenLength:600, // 10s vulnerable
             grabTimer:0, grabLength:90,
             grabTarget:null, grabStart:null,

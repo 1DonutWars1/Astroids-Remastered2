@@ -18,7 +18,7 @@ const Sound = {
             try { applySettings(); } catch(e) {}
         }
     },
-    bgmAudio: null, boss3Audio: null, boss3P2Audio: null, boss4Audio: null, boss5Audio: null, rougeAudio: null, grimmAudio: null, nexusAudio: null, sector2Audio: null, currentTrack: 'none',
+    bgmAudio: null, boss3Audio: null, boss3P2Audio: null, boss4Audio: null, boss5Audio: null, rougeAudio: null, grimmAudio: null, nexusAudio: null, sector2Audio: null, stationAudio: null, homeAudio: null, currentTrack: 'none',
     initTracks() {
         this.bgmAudio = document.getElementById('bgmTrack');
         this.boss3Audio = document.getElementById('boss3Track');
@@ -30,6 +30,8 @@ const Sound = {
         this.nexusAudio = document.getElementById('nexusTrack');
         this.sector2Audio = document.getElementById('sector2Track');
         this.chaosKingAudio = document.getElementById('chaosKingTrack');
+        this.stationAudio = document.getElementById('stationTrack');
+        this.homeAudio = document.getElementById('homeTrack');
         if(this.bgmAudio) this.bgmAudio.volume = 0.8;
         if(this.boss3Audio) this.boss3Audio.volume = 0.8;
         if(this.boss3P2Audio) this.boss3P2Audio.volume = 0.8;
@@ -40,7 +42,12 @@ const Sound = {
         if(this.nexusAudio) this.nexusAudio.volume = 0.8;
         if(this.sector2Audio) this.sector2Audio.volume = 0.8;
         if(this.chaosKingAudio) this.chaosKingAudio.volume = 0.85;
+        if(this.stationAudio) this.stationAudio.volume = 0.8;
+        // Menu theme sits softly under the UI — quieter than gameplay music.
+        if(this.homeAudio) this.homeAudio.volume = 0.8*this.HOME_VOL_FACTOR;
     },
+    // How loud the home/menu theme is relative to other music (0-1).
+    HOME_VOL_FACTOR: 0.55,
     toggleMute() {
         this.muted = !this.muted;
         if (this.master) this.master.gain.value = this.muted ? 0 : 0.6;
@@ -55,6 +62,8 @@ const Sound = {
         if(this.nexusAudio) this.nexusAudio.volume = vol;
         if(this.sector2Audio) this.sector2Audio.volume = vol;
         if(this.chaosKingAudio) this.chaosKingAudio.volume = vol;
+        if(this.stationAudio) this.stationAudio.volume = vol;
+        if(this.homeAudio) this.homeAudio.volume = this.muted ? 0 : vol*this.HOME_VOL_FACTOR;
     },
     tone(freq, dur, type, vol, slide) {
         if (!this.ctx || this.muted) return;
@@ -124,6 +133,8 @@ const Sound = {
         if(this.nexusAudio){this.nexusAudio.pause();this.nexusAudio.currentTime=0;}
         if(this.sector2Audio){this.sector2Audio.pause();this.sector2Audio.currentTime=0;}
         if(this.chaosKingAudio){this.chaosKingAudio.pause();this.chaosKingAudio.currentTime=0;}
+        if(this.stationAudio){this.stationAudio.pause();this.stationAudio.currentTime=0;}
+        if(this.homeAudio){this.homeAudio.pause();this.homeAudio.currentTime=0;}
     },
 
     // Synth fallbacks
@@ -277,6 +288,34 @@ const Sound = {
                 this.chaosKingAudio.play().catch(_fallback('chaosking',()=>this._synthBoss2()));
             } else this._synthBoss2();
         }
+        else if(track==='station'){
+            if(this.stationAudio&&!this.muted){
+                this.stationAudio.loop=true;
+                this.stationAudio.play().catch(_fallback('station',()=>this._synthBGM()));
+            } else this._synthBGM();
+        }
+        else if(track==='home'){
+            if(this.homeAudio&&!this.muted){
+                this.homeAudio.loop=true;
+                this.homeAudio.play().catch(_fallback('home',()=>this._synthBGM()));
+            } else this._synthBGM();
+        }
+    },
+
+    // --- JUKEBOX ---
+    // Play one track by its <audio> element id, looping, for the music menu.
+    // Stops whatever else was playing and ignores the sector-aware remap in
+    // playMusic(), so the song you click is always the song you hear.
+    playJukebox(elId) {
+        if(!this.ctx) return;
+        this._stopAllAudio();
+        this.currentTrack = 'jukebox:'+elId;
+        const el = document.getElementById(elId);
+        if(el && !this.muted){
+            el.loop = true;
+            el.currentTime = 0;
+            el.play().catch(()=>{});
+        }
     },
 
     // Convenience aliases
@@ -285,4 +324,35 @@ const Sound = {
     startBossBGM() { /* handled by playMusic */ },
     stopBossBGM() { /* handled by playMusic */ }
 };
+
+// ============================================================
+//  MUSIC PLAYER (JUKEBOX) — opened from the menu's MORE dropdown
+// ============================================================
+function openMusicMenu() {
+    try { Sound.ui(); } catch(e) {}
+    // Close the MORE dropdown if it's open
+    const dd = document.getElementById('moreDropdown'); if(dd) dd.style.display='none';
+    document.getElementById('menuScreen').style.display = 'none';
+    // Start silent — nothing plays until the player picks a song.
+    try { Sound.playMusic('none'); } catch(e) {}
+    // Clear any leftover highlight from a previous visit.
+    document.querySelectorAll('#musicList .jukebox-song.playing').forEach(b => b.classList.remove('playing'));
+    document.getElementById('musicMenu').classList.add('open');
+}
+
+function jukeboxPlay(elId, btn) {
+    try { Sound.playJukebox(elId); } catch(e) {}
+    // Highlight the song that's now playing.
+    document.querySelectorAll('#musicList .jukebox-song.playing').forEach(b => b.classList.remove('playing'));
+    if(btn) btn.classList.add('playing');
+}
+
+function closeMusicMenu() {
+    try { Sound.ui(); } catch(e) {}
+    document.getElementById('musicMenu').classList.remove('open');
+    document.querySelectorAll('#musicList .jukebox-song.playing').forEach(b => b.classList.remove('playing'));
+    document.getElementById('menuScreen').style.display = 'block';
+    // Leaving the player stops the chosen song; the soft menu theme resumes.
+    try { Sound.playMusic('home'); } catch(e) {}
+}
 

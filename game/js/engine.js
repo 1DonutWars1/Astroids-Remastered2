@@ -327,6 +327,17 @@ function update() {
                     G.asteroidsDestroyed++;unlockAch('first_blood');if(G.asteroidsDestroyed>=100)unlockAch('rock_crusher');
                     if(G.tripleShotTimer>0)unlockAch('triple_threat');
                     if(1){G.consecutiveKills++;if(G.consecutiveKills>=10)unlockAch('dlc_chain_reaction');if(G.asteroidsDestroyed>=250)unlockAch('dlc_mass_destroyer');}
+                    if(boss&&boss.type===11&&boss.state==='cycle'){
+                        boss.boxAsteroidsDestroyed=(boss.boxAsteroidsDestroyed||0)+1;
+                        if(boss.boxAsteroidsDestroyed>=boss.boxAsteroidsNeeded){
+                            boss.state='broken'; boss.brokenTimer=0; boss.timer=0;
+                            boss.shakeAmp=30;
+                            if(typeof shake==='function') shake(22,45);
+                            Sound.explode();
+                            boss.spikePulse=0;
+                            boss.laserBeam=null;
+                        }
+                    }
                     if(typeof tryDropDataFragment==='function') tryDropDataFragment(!!a.hasLoreDrop);}
                 // NEXUS tracking: bullet hit asteroid = hit
                 if(bullets[j]._nexusTracked){G.nexusShotLog.push('hit');if(G.nexusShotLog.length>20)G.nexusShotLog.shift();}
@@ -1477,8 +1488,8 @@ function update() {
             // Giant head sits OUTSIDE the playing box in a top strip above the arena.
             // The box itself spans (CK_BOX_TOP..H-CK_BOX_BOT) vertically — leaving
             // roughly a 150-pixel strip at the top of the canvas where the head lives.
-            // Every 30s, 3 hand-grip weakpoints appear (mistakes). Shoot all 3 to
-            // shatter the box for 10s of vulnerability, then he grabs the ship and
+            // Destroy 8 asteroids during a cycle to shatter the box for 10s of
+            // vulnerability, then he grabs the ship and
             // throws it back inside and the cycle restarts.
             const CK_BOX_TOP = 150;
             const CK_BOX_SIDE = 18;
@@ -1513,40 +1524,16 @@ function update() {
             }
 
             if(boss.state==='grip'){
-                // Start a new cycle; schedule 3 weakpoints proportional to cycleLength
-                boss.cycleTimer=0; boss.mistakesHit=0;
-                // Sides: 0=top 1=right 2=bottom 3=left; randomize positions
-                const sides=[0,1,2,3].sort(()=>Math.random()-0.5);
-                boss.mistakes=[];
-                const boxH = H - CK_BOX_TOP - CK_BOX_BOT;
-                // Spread 3 weakpoints across the cycle so they all have time to be shot
-                // before the cycle ends. Active window shrinks slightly in phase 2.
-                const cycleLen = boss.cycleLength;
-                const activeWin = boss.phase2 ? 260 : 240;
-                const firstAt = Math.round(cycleLen*0.12);
-                const stepAt = Math.round((cycleLen - firstAt - activeWin - 60) / 3);
-                for(let m=0;m<3;m++){
-                    const side=sides[m];
-                    let wx,wy;
-                    if(side===0){wx=120+Math.random()*(W-240); wy=CK_BOX_TOP+10;}
-                    else if(side===1){wx=W-CK_BOX_SIDE-10; wy=CK_BOX_TOP+60+Math.random()*(boxH-120);}
-                    else if(side===2){wx=120+Math.random()*(W-240); wy=H-CK_BOX_BOT-10;}
-                    else{wx=CK_BOX_SIDE+10; wy=CK_BOX_TOP+60+Math.random()*(boxH-120);}
-                    const start = firstAt + m*stepAt;
-                    boss.mistakes.push({
-                        x:wx,y:wy,r:26,side,
-                        activeStart: start,
-                        activeEnd:   start+activeWin,
-                        hit:false
-                    });
-                }
+                // Start a new cycle; 8 asteroid destroys break the box
+                boss.cycleTimer=0;
+                boss.boxAsteroidsDestroyed=0;
                 boss.state='cycle'; boss.timer=0;
                 Sound.bossWarn();
             }
             else if(boss.state==='cycle'){
                 boss.cycleTimer++;
                 // Chaos King SPITS asteroids everywhere from his mouth — wide radial spray.
-                // Volleys are spaced out so the player has breathing room to aim at weakpoints.
+                // Volleys are spaced out so the player has breathing room to destroy asteroids.
                 boss.rainTimer++;
                 const _ckRainRate = boss.phase2 ? 115 : 140;
                 if(boss.rainTimer>=_ckRainRate){
@@ -1623,22 +1610,8 @@ function update() {
                     Sound.bossWarn();
                 }
                 if(boss.spikePulse>0) boss.spikePulse-=0.02;
-                // Activate/deactivate scheduled weakpoints
-                for(const mk of boss.mistakes){
-                    mk.active = (boss.cycleTimer>=mk.activeStart && boss.cycleTimer<=mk.activeEnd && !mk.hit);
-                }
-                // Immediate shatter as soon as all 3 weakpoints are destroyed
-                if(boss.mistakesHit>=3){
-                    boss.state='broken'; boss.brokenTimer=0; boss.timer=0;
-                    boss.shakeAmp=30;
-                    if(typeof shake==='function') shake(22,45);
-                    Sound.explode();
-                    boss.spikePulse=0;
-                    boss.mistakes=[];
-                    boss.laserBeam=null;
-                }
-                // End of cycle — restart if didn't break all 3 in time
-                else if(boss.cycleTimer>=boss.cycleLength){
+                // Re-grip if the 8-asteroid requirement is not met before the cycle ends.
+                if(boss.cycleTimer>=boss.cycleLength){
                     boss.state='grip';
                 }
             }
@@ -1917,7 +1890,7 @@ function update() {
         }
 
         // No collision during dialogue or finisher (non-snake bosses).
-        // Chaos King head is above the box — no direct body collision (damage comes from spikes and weakpoints).
+        // Chaos King head is above the box — no direct body collision (damage comes from spikes).
         if(boss&&boss.type!==5&&boss.type!==11&&!(boss.type===7&&boss.purging)&&!((boss.type===3||boss.type===10)&&(boss.state==='dialogue'||boss.state==='gilbert_finisher'))){
             if(Math.hypot(ship.x-boss.x,ship.y-boss.y)<ship.r*0.6+boss.r) hurtPlayer();
         }
@@ -1934,22 +1907,8 @@ function update() {
             if(boss&&boss.type===7&&boss.purging) continue; // NEXUS purging — invulnerable
             // --- CHAOS KING bullet handling ---
             if(boss&&boss.type===11){
-                // During cycle: weakpoints at box borders are the only targets
+                // During cycle: bullets cannot damage the body; destroy asteroids to break the box
                 if(boss.state==='cycle'){
-                    let hitMk=false;
-                    for(const mk of boss.mistakes){
-                        if(!mk.active||mk.hit) continue;
-                        if(Math.hypot(bullets[j].x-mk.x,bullets[j].y-mk.y)<mk.r+4){
-                            mk.hit=true; boss.mistakesHit++;
-                            boom(mk.x,mk.y,'#ffaa00',18);
-                            boom(mk.x,mk.y,'#ffffff',10);
-                            Sound.explode();
-                            if(typeof shake==='function') shake(8,12);
-                            _bpHit();bullets.splice(j,1); hitMk=true; break;
-                        }
-                    }
-                    if(hitMk) continue;
-                    // Bullets hitting the actual body outside of weakpoints do nothing
                     if(Math.hypot(bullets[j].x-boss.x,bullets[j].y-boss.y)<boss.r+5){
                         boom(bullets[j].x,bullets[j].y,'#662200',3);
                         bullets.splice(j,1); continue;
@@ -4044,7 +4003,7 @@ function draw() {
                 ctx.restore();
             }
 
-            // --- HAND ARMS — 4 arms from head reaching down to corners / weakpoints ---
+            // --- HAND ARMS — 4 arms from head reaching down to corners ---
             const armBaseY = by + 40;
             const drawArm = (targetX,targetY,side,glow) => {
                 const sx = bx + (side<2?-50:50);
@@ -4093,39 +4052,9 @@ function draw() {
                 drawArm(W-28,28,1,false);
                 drawArm(28,H-28,2,false);
                 drawArm(W-28,H-28,3,false);
-                // Weakpoint arms — glowing at each active mistake
-                if(ck.state==='cycle'){
-                    for(const mk of ck.mistakes){
-                        if(mk.active&&!mk.hit) drawArm(mk.x,mk.y,mk.side,true);
-                    }
-                }
             } else if(ck.state==='grab'){
                 // One arm reaching ship
                 drawArm(ship.x,ship.y,1,true);
-            }
-
-            // --- Weakpoint glow ring (telegraph) ---
-            if(ck.state==='cycle'){
-                for(const mk of ck.mistakes){
-                    if(!mk.active||mk.hit) continue;
-                    const pulse = 0.6+Math.sin(T/50)*0.4;
-                    ctx.save();
-                    ctx.translate(mk.x,mk.y);
-                    ctx.strokeStyle=`rgba(255,220,60,${pulse})`;
-                    ctx.lineWidth=3;
-                    ctx.shadowBlur=22;ctx.shadowColor='#ffcc00';
-                    ctx.beginPath();ctx.arc(0,0,mk.r+6,0,Math.PI*2);ctx.stroke();
-                    ctx.fillStyle=`rgba(255,200,40,${pulse*0.4})`;
-                    ctx.beginPath();ctx.arc(0,0,mk.r,0,Math.PI*2);ctx.fill();
-                    // "SHOOT" label
-                    ctx.rotate(0);
-                    ctx.fillStyle='#fff';
-                    ctx.font='bold 10px Courier New';
-                    ctx.textAlign='center';
-                    ctx.fillText('SHOOT',0,mk.r+22);
-                    ctx.shadowBlur=0;
-                    ctx.restore();
-                }
             }
 
             // --- THE HEAD ---
@@ -4235,7 +4164,7 @@ function draw() {
             }
             ctx.restore();
 
-            // --- Cycle progress bar and mistakes counter ---
+            // --- Cycle progress bar and asteroid counter ---
             if(ck.state==='cycle'){
                 const barW = 260;
                 const barX = (W-barW)/2;
@@ -4247,11 +4176,11 @@ function draw() {
                 ctx.strokeStyle='#ffaa66';
                 ctx.lineWidth=1;
                 ctx.strokeRect(barX-0.5,barY-0.5,barW+1,5);
-                // Mistake hit count
+                // Asteroid destruction progress
                 ctx.fillStyle='#ffcc44';
                 ctx.font='bold 11px Courier New';
                 ctx.textAlign='center';
-                ctx.fillText('WEAKPOINTS: '+ck.mistakesHit+' / 3', W/2, barY-6);
+                ctx.fillText('ASTEROIDS: '+(ck.boxAsteroidsDestroyed||0)+' / '+ck.boxAsteroidsNeeded, W/2, barY-6);
             } else if(ck.state==='broken'){
                 const t=1-(ck.brokenTimer/ck.brokenLength);
                 const barW=260;
@@ -5427,6 +5356,7 @@ function dismissSplash(){
         // Don't show menu if a game is already running (user was fast)
         if(G.running) return;
         document.getElementById('menuScreen').style.display='block';
+        Sound.playMusic('home');
     },1000);
 }
 document.getElementById('splash').addEventListener('click',dismissSplash);

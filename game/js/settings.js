@@ -72,6 +72,9 @@ function applySettings() {
     if (Sound.boss3P2Audio) Sound.boss3P2Audio.volume = Sound.muted ? 0 : mv;
     if (Sound.boss5Audio) Sound.boss5Audio.volume = Sound.muted ? 0 : mv;
     if (Sound.rougeAudio) Sound.rougeAudio.volume = Sound.muted ? 0 : mv;
+    if (Sound.stationAudio) Sound.stationAudio.volume = Sound.muted ? 0 : mv;
+    // Menu theme plays softer than gameplay music so it's gentle on the ears.
+    if (Sound.homeAudio) Sound.homeAudio.volume = Sound.muted ? 0 : mv * (Sound.HOME_VOL_FACTOR || 0.55);
 
     // Apply star density
     while (stars.length > settings.starCount) stars.pop();

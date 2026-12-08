@@ -413,6 +413,26 @@
     <button class="set-close" onclick="closeUpdates()">DONE</button>
 </div>
 
+<div id="musicMenu">
+    <h2>&#9835; MUSIC PLAYER</h2>
+    <div class="music-hint">Click a song to play it. Music stops when you leave.</div>
+    <div id="musicList">
+        <button class="jukebox-song" onclick="jukeboxPlay('bgmTrack', this)"><span class="js-icon">&#9654;</span><span class="js-name">Main Theme</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('homeTrack', this)"><span class="js-icon">&#9654;</span><span class="js-name">Home</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('stationTrack', this)"><span class="js-icon">&#9654;</span><span class="js-name">Space Station</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('sector2Track', this)"><span class="js-icon">&#9654;</span><span class="js-name">Sector 2: The Depths</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('boss3Track', this)"><span class="js-icon">&#9654;</span><span class="js-name">Boss Fight</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('boss3Phase2Track', this)"><span class="js-icon">&#9654;</span><span class="js-name">Boss Fight &mdash; Phase 2</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('boss4Track', this)"><span class="js-icon">&#9654;</span><span class="js-name">Boss Fight &mdash; Onslaught</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('boss5Track', this)"><span class="js-icon">&#9654;</span><span class="js-name">Halodrome</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('rougeTrack', this)"><span class="js-icon">&#9654;</span><span class="js-name">Rogue Ambush</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('grimmTrack', this)"><span class="js-icon">&#9654;</span><span class="js-name">The Grimm Troupe</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('nexusTrack', this)"><span class="js-icon">&#9654;</span><span class="js-name">The Nexus</span></button>
+        <button class="jukebox-song" onclick="jukeboxPlay('chaosKingTrack', this)"><span class="js-icon">&#9654;</span><span class="js-name">Chaos King</span></button>
+    </div>
+    <button class="set-close" onclick="closeMusicMenu()">DONE</button>
+</div>
+
 <div id="menuScreen" class="screen">
     <h1 style="color:#00ccff; text-shadow: 0 0 20px #00ccff;">ASTEROIDS</h1>
     <h2>REMASTERED EDITION</h2>
@@ -435,7 +455,8 @@
             <button class="btn" id="moreBtn" style="border-color:#cc66ff;color:#cc66ff;padding:10px 30px;font-size:16px;" onclick="toggleMoreMenu()">MORE ▾</button>
             <div id="moreDropdown" style="display:none;position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);min-width:240px;background:rgba(8,4,18,0.96);border:1px solid rgba(204,102,255,0.6);border-radius:8px;padding:8px;z-index:200;box-shadow:0 0 30px rgba(204,102,255,0.25);backdrop-filter:blur(8px);">
                 <button class="btn" style="display:block;width:100%;border-color:rgba(255,102,204,0.6);color:#ff66cc;padding:10px 16px;font-size:14px;margin:0 0 6px 0;" onclick="openCoopPair()">PAIR &#9656; JOIN CO-OP GAME</button>
-                <button class="btn" style="display:block;width:100%;border-color:rgba(204,102,255,0.6);color:#cc66ff;padding:10px 16px;font-size:14px;margin:0;" onclick="startCombatPlayground()">COMBAT PLAYGROUND</button>
+                <button class="btn" style="display:block;width:100%;border-color:rgba(204,102,255,0.6);color:#cc66ff;padding:10px 16px;font-size:14px;margin:0 0 6px 0;" onclick="startCombatPlayground()">COMBAT PLAYGROUND</button>
+                <button class="btn" style="display:block;width:100%;border-color:rgba(0,204,255,0.6);color:#00ccff;padding:10px 16px;font-size:14px;margin:0;" onclick="openMusicMenu()">&#9835; MUSIC</button>
                 <div style="color:#666;font-size:10px;text-align:center;margin-top:6px;letter-spacing:1px;">MORE COMING SOON</div>
             </div>
         </div>
@@ -617,6 +638,8 @@
 <audio id="nexusTrack" src="music/undertale_079. Your Best Nightmare.mp3" loop preload="auto"></audio>
 <audio id="sector2Track" src="music/universfield-creepy-dark-atmosphere-174807.mp3" loop preload="auto"></audio>
 <audio id="chaosKingTrack" src="music/BIG SHOT toby fox.mp3" loop preload="auto"></audio>
+<audio id="stationTrack" src="music/Space-station.mp3" loop preload="auto"></audio>
+<audio id="homeTrack" src="music/home.mp3" loop preload="auto"></audio>
 
 <div id="volumeBtn" onclick="Sound.toggleMute()">[ MUTE ]</div>
 

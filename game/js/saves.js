@@ -384,7 +384,7 @@ function startPractice() { Sound.ui(); G.practice=true; G.tutorial=false; G.slot
 const BOSS_DEFS=[
     {type:1,name:'Boss 1 — Energy Orb',color:'#ff2222',desc:'Charges at you. 25 HP.',dlc:false},
     {type:2,name:'Boss 2 — Cyan Orb',color:'#00ccff',desc:'Spawns asteroids. 45 HP.',dlc:false},
-    {type:11,name:'Boss 3 — Chaos King',color:'#ff00aa',desc:'Giant head, four arms, three mistakes per cycle.',dlc:false},
+    {type:11,name:'Boss 3 — Chaos King',color:'#ff00aa',desc:'Giant head, four arms. Destroy 8 asteroids to break the box.',dlc:false},
     {type:4,name:'Boss 4 — Cyborg',color:'#00ff88',desc:'Wall trap + dash. 30 HP.',dlc:true},
     {type:5,name:'Boss 5 — Snake',color:'#ffaa00',desc:'Destroy segments first. 10 HP head.',dlc:true},
     {type:10,name:'Challenge Boss — Sans',color:'#ff00ff',desc:'Two phases, gaster blasters. 100 HP.',dlc:false},

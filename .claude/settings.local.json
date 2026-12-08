@@ -17,7 +17,11 @@
       "PowerShell($c = \"$env:LOCALAPPDATA\\\\electron-builder\\\\Cache\\\\winCodeSign\"; if \\(Test-Path $c\\) { Remove-Item $c -Recurse -Force -ErrorAction SilentlyContinue; Write-Output \"Deleted half-extracted winCodeSign cache \\(will rebuild cleanly next time\\).\" } else { Write-Output \"No winCodeSign cache to delete.\" })",
       "PowerShell(Get-Process *)",
       "PowerShell(npm run *)",
-      "PowerShell(node \"C:\\\\Users\\\\xxary\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-xxary-OneDrive-Documents-Tech-Projects-Astroids-remastered-Astroids-Remastered\\\\66b73f13-0416-467c-9680-c271f76712f3\\\\scratchpad\\\\check-asar.js\")"
+      "PowerShell(node \"C:\\\\Users\\\\xxary\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\C--Users-xxary-OneDrive-Documents-Tech-Projects-Astroids-remastered-Astroids-Remastered\\\\66b73f13-0416-467c-9680-c271f76712f3\\\\scratchpad\\\\check-asar.js\")",
+      "Skill(run)",
+      "Bash(node --check updates.js)",
+      "Bash(node -e \"global.window={};const fs=require\\('fs'\\);eval\\(fs.readFileSync\\('updates.js','utf8'\\)\\);console.log\\('entries:',UPDATES.length\\);console.log\\('newest:',UPDATES[0].version,'|',UPDATES[0].date,'|',UPDATES[0].title\\);console.log\\('bullets:',UPDATES[0].notes.length\\);\")",
+      "Bash(node -e \"global.window={};const fs=require\\('fs'\\);const code=fs.readFileSync\\('updates.js','utf8'\\)+'\\\\nmodule.exports=UPDATES;';const m={exports:{}};new Function\\('module','window',code\\)\\(m,{}\\);const U=m.exports;console.log\\('entries:',U.length\\);console.log\\('newest:',U[0].version,'|',U[0].date,'|',U[0].title\\);console.log\\('bullets:',U[0].notes.length\\);U[0].notes.forEach\\(\\(n,i\\)=>console.log\\(' ',i+1,'-',typeof n==='string'?n.slice\\(0,60\\):'[spoiler]'\\)\\);\")"
     ]
   }
 }

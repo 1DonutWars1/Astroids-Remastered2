@@ -433,7 +433,7 @@ function enterStation(){
         saveToDisk();
     }
     canvas.width=900;W=900;
-    Sound.playMusic('bgm');
+    Sound.playMusic('station');
     updateUI();
     // Officer Krat auto-greet (first visit after rescue)
     if(typeof checkKratGreeting==='function') checkKratGreeting();
@@ -443,6 +443,9 @@ function leaveStation(){
     G.waveStart=performance.now();G.spawnTimer=0;
     asteroids=[];for(let k=0;k<6;k++)spawnAsteroid();
     G.invincibleTimer=90;
+    // Back to free-roam: swap the station theme for the normal space BGM
+    // (playMusic auto-picks the sector-2 theme instead when in sector 2).
+    Sound.playMusic('bgm');
     // Trigger level 6 rouge war only the first time — persist across reloads via save
     const saveRec=G.slotId?saves[G.slotId]:null;
     const alreadyTriggered=saveRec&&saveRec.level6Triggered;
